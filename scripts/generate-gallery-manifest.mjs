@@ -44,23 +44,27 @@ function forcedFormat(filename) {
 function parseDate(filename) {
   const name = baseName(filename);
 
-  // Puni datum: YYYY-MM-DD ili YYYY_MM_DD
+  // Puni datum: YYYY-MM-DD ili YYYY_MM_DD (dopušteni su i miješani razdjelnici).
   const full = name.match(/^(\d{4})[-_](\d{2})[-_](\d{2})(?:[-_]|$)/);
   if (full) {
     const year = Number(full[1]);
     const month = Number(full[2]);
     const day = Number(full[3]);
-    const valid = year >= 1900 && year <= 2100 && month >= 1 && month <= 12 && day >= 1 && day <= 31;
+    const candidate = new Date(Date.UTC(year, month - 1, day));
+    const valid = year >= 1900 && year <= 2100 &&
+      candidate.getUTCFullYear() === year &&
+      candidate.getUTCMonth() === month - 1 &&
+      candidate.getUTCDate() === day;
     if (valid) {
       return {
-        year,
-        month,
-        day,
+        year, month, day,
         precision: "day",
         sortValue: year * 10000 + month * 100 + day,
         display: `${full[1]}-${full[2]}-${full[3]}`,
       };
     }
+    // Nevaljan puni datum ne smije se pogrešno protumačiti kao sama godina.
+    return { year: null, month: null, day: null, precision: "none", sortValue: null, display: null };
   }
 
   // Samo godina: YYYY-naziv.jpg ili YYYY_naziv.jpg
@@ -69,9 +73,7 @@ function parseDate(filename) {
     const year = Number(yearOnly[1]);
     if (year >= 1900 && year <= 2100) {
       return {
-        year,
-        month: null,
-        day: null,
+        year, month: null, day: null,
         precision: "year",
         sortValue: year * 10000,
         display: yearOnly[1],
@@ -79,14 +81,7 @@ function parseDate(filename) {
     }
   }
 
-  return {
-    year: null,
-    month: null,
-    day: null,
-    precision: "none",
-    sortValue: null,
-    display: null,
-  };
+  return { year: null, month: null, day: null, precision: "none", sortValue: null, display: null };
 }
 
 function readPngSize(buffer) {
@@ -94,13 +89,11 @@ function readPngSize(buffer) {
     return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
   }
 }
-
 function readGifSize(buffer) {
   if (buffer.length >= 10 && ["GIF87a", "GIF89a"].includes(buffer.toString("ascii", 0, 6))) {
     return { width: buffer.readUInt16LE(6), height: buffer.readUInt16LE(8) };
   }
 }
-
 function readJpegSize(buffer) {
   if (buffer[0] !== 0xff || buffer[1] !== 0xd8) return;
   let offset = 2;
@@ -115,19 +108,16 @@ function readJpegSize(buffer) {
     offset += 2 + length;
   }
 }
-
 function readWebpSize(buffer) {
   if (buffer.length < 30 || buffer.toString("ascii", 0, 4) !== "RIFF" || buffer.toString("ascii", 8, 12) !== "WEBP") return;
   if (buffer.toString("ascii", 12, 16) === "VP8X") {
     return { width: 1 + buffer.readUIntLE(24, 3), height: 1 + buffer.readUIntLE(27, 3) };
   }
 }
-
 async function dimensions(file) {
   const buffer = await fs.readFile(file);
   return readPngSize(buffer) || readGifSize(buffer) || readJpegSize(buffer) || readWebpSize(buffer) || null;
 }
-
 function autoFormat(size) {
   if (!size?.width || !size?.height) return "standard";
   const ratio = size.width / size.height;
@@ -135,23 +125,14 @@ function autoFormat(size) {
   if (ratio <= 0.8) return "portrait";
   return "standard";
 }
-
 function comparePhotos(a, b) {
   const aHasDate = a.datum.sortValue !== null;
   const bHasDate = b.datum.sortValue !== null;
-
-  // Sve fotografije s datumom ili godinom dolaze prije onih bez datuma.
   if (aHasDate !== bHasDate) return aHasDate ? -1 : 1;
-
   if (aHasDate && bHasDate) {
-    // Najnovija godina/datum ide prva.
     if (a.datum.sortValue !== b.datum.sortValue) return b.datum.sortValue - a.datum.sortValue;
-
-    // Unutar iste godine puni datumi dolaze prije fotografija koje imaju samo godinu.
     if (a.datum.precision !== b.datum.precision) return a.datum.precision === "day" ? -1 : 1;
   }
-
-  // Isti datum, ista godina ili bez datuma: abecedno po naslovu.
   return a.naslov.localeCompare(b.naslov, "hr", { numeric: true, sensitivity: "base" });
 }
 
@@ -159,14 +140,12 @@ try {
   await fs.mkdir(ROOT, { recursive: true });
   const files = await walk(ROOT);
   const photos = [];
-
   for (const file of files) {
     const relative = path.relative(ROOT, file).split(path.sep).join("/");
     const category = relative.split("/")[0];
     const size = await dimensions(file);
     const datum = parseDate(file);
     const naslov = cleanName(file) || datum.display || "Fotografija";
-
     photos.push({
       src: `/images/galerija/${relative}`,
       kategorija: category,
@@ -179,7 +158,6 @@ try {
       height: size?.height || null,
     });
   }
-
   photos.sort(comparePhotos);
   await fs.writeFile(OUTPUT, JSON.stringify({ generatedAt: new Date().toISOString(), photos }, null, 2));
   console.log(`Galerija: pronađeno ${photos.length} fotografija. Sortiranje: najnoviji datum/godina, zatim fotografije bez datuma.`);
