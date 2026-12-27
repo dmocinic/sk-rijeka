@@ -10,6 +10,7 @@ import ProbniTrening from "./ProbniTrening.jsx";
 import PolitikaPrivatnosti from "./PolitikaPrivatnosti.jsx";
 import Novosti from "./Novosti.jsx";
 import AdminNovosti from "./AdminNovosti.jsx";
+import AdminTurniri from "./AdminTurniri.jsx";
 import NajnovijeNovosti from "./NajnovijeNovosti.jsx";
 import "./app.css";
 
@@ -17,6 +18,7 @@ const routes = {
   pocetna: "Početna", povijest: "Povijest", uprava: "Uprava", treninzi: "Treninzi",
   rezultati: "Rezultati", galerija: "Galerija", novosti: "Novosti", kontakt: "Kontakt",
   "probni-trening": "Prijavi se", privatnost: "Politika privatnosti", admin: "Admin novosti",
+  "admin-turniri": "Admin turniri",
 };
 const getRoute = () => { const hash = window.location.hash.replace("#/", "").replace("#", ""); return Object.hasOwn(routes, hash) ? hash : "pocetna"; };
 
@@ -38,7 +40,7 @@ export default function App() {
   const [route, setRoute] = useState(getRoute);
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => { const fn = () => { setRoute(getRoute()); setMenuOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }; window.addEventListener("hashchange", fn); return () => window.removeEventListener("hashchange", fn); }, []);
-  const content = route === "povijest" ? <Povijest/> : route === "uprava" ? <Uprava/> : route === "treninzi" ? <Treninzi/> : route === "rezultati" ? <Rezultati/> : route === "galerija" ? <Galerija/> : route === "novosti" ? <Novosti/> : route === "kontakt" ? <Kontakt/> : route === "probni-trening" ? <ProbniTrening/> : route === "privatnost" ? <PolitikaPrivatnosti/> : route === "admin" ? <AdminNovosti/> : <Pocetna/>;
+  const content = route === "povijest" ? <Povijest/> : route === "uprava" ? <Uprava/> : route === "treninzi" ? <Treninzi/> : route === "rezultati" ? <Rezultati/> : route === "galerija" ? <Galerija/> : route === "novosti" ? <Novosti/> : route === "kontakt" ? <Kontakt/> : route === "probni-trening" ? <ProbniTrening/> : route === "privatnost" ? <PolitikaPrivatnosti/> : route === "admin" ? <AdminNovosti/> : route === "admin-turniri" ? <AdminTurniri/> : <Pocetna/>;
   const aboutActive = route === "povijest" || route === "uprava";
   return <div className="app-site"><header className="app-header"><div className="app-shell app-header-inner"><a className="app-brand" href="#/pocetna"><img className="app-brand-logo" src="/images/logo/sk-rijeka-logo.png" alt="Streličarski klub Rijeka"/><span><strong>Streličarski klub Rijeka</strong><small>Rijeka, Hrvatska</small></span></a><nav className="app-nav" aria-label="Glavna navigacija"><a className={route === "pocetna" ? "active" : ""} href="#/pocetna"><Home/>Početna</a><div className={`app-nav-dropdown ${aboutActive ? "active" : ""}`}><button type="button"><Users/>O klubu<ChevronDown/></button><div className="app-nav-dropdown-menu"><a href="#/povijest"><History/>Povijest</a><a href="#/uprava"><Users/>Uprava</a></div></div><a className={route === "treninzi" ? "active" : ""} href="#/treninzi"><CalendarDays/>Treninzi</a><a className={route === "rezultati" ? "active" : ""} href="#/rezultati"><Trophy/>Rezultati</a><a className={route === "novosti" ? "active" : ""} href="#/novosti"><Newspaper/>Novosti</a><a className={route === "galerija" ? "active" : ""} href="#/galerija"><Images/>Galerija</a><a className={route === "kontakt" ? "active" : ""} href="#/kontakt"><MapPin/>Kontakt</a><a className="app-nav-cta" href="#/probni-trening"><UserPlus/>Prijavi se</a></nav><button className="app-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Izbornik" aria-expanded={menuOpen}>{menuOpen ? <X/> : <Menu/>}</button></div>{menuOpen && <nav className="app-mobile-nav" aria-label="Mobilna navigacija"><a href="#/pocetna">Početna</a><div className="app-mobile-group"><span>O KLUBU</span><a href="#/povijest">Povijest</a><a href="#/uprava">Uprava</a></div><a href="#/treninzi">Treninzi</a><a href="#/rezultati">Rezultati</a><a href="#/novosti">Novosti</a><a href="#/galerija">Galerija</a><a href="#/kontakt">Kontakt</a><a className="app-mobile-cta" href="#/probni-trening">Prijavi se za probni trening</a></nav>}</header>{content}<footer className="app-footer"><div className="app-shell app-footer-inner"><div><strong>Streličarski klub Rijeka</strong><small>Rijeka, Hrvatska</small></div><nav><a href="#/pocetna">Početna</a><a href="#/povijest">Povijest</a><a href="#/uprava">Uprava</a><a href="#/treninzi">Treninzi</a><a href="#/rezultati">Rezultati</a><a href="#/novosti">Novosti</a><a href="#/galerija">Galerija</a><a href="#/kontakt">Kontakt</a><a href="#/privatnost">Politika privatnosti</a></nav></div></footer></div>;
 }
