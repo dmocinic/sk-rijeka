@@ -1,4 +1,4 @@
-import { json } from "../_shared.js";
+import { json } from "../../_shared.js";
 export async function onRequestGet({env}) {
   try {
     if (!env.NEWS_DB) throw new Error("NEWS_DB binding nedostaje");
