@@ -11,22 +11,19 @@ import PolitikaPrivatnosti from "./PolitikaPrivatnosti.jsx";
 import Novosti from "./Novosti.jsx";
 import AdminNovosti from "./AdminNovosti.jsx";
 import AdminTurniri from "./AdminTurniri.jsx";
-import NajnovijeNovosti from "./NajnovijeNovosti.jsx";
 import Turniri from "./Turniri.jsx";
 import TurnirDetalji from "./TurnirDetalji.jsx";
 import SljedeciTurnir from "./SljedeciTurnir.jsx";
+import NajnovijeNovosti from "./NajnovijeNovosti.jsx";
 import "./app.css";
 import "./hero-uniform.css";
+import "./turniri.css";
 
-const routes = {
-  pocetna: "Početna", povijest: "Povijest", uprava: "Uprava", treninzi: "Treninzi",
-  rezultati: "Rezultati", galerija: "Galerija", novosti: "Novosti", turniri: "Turniri", kontakt: "Kontakt",
-  "probni-trening": "Prijavi se", privatnost: "Politika privatnosti", admin: "Admin novosti", "admin-turniri": "Admin turniri",
-};
+const routes = { pocetna: "Početna", povijest: "Povijest", uprava: "Uprava", treninzi: "Treninzi", rezultati: "Rezultati", galerija: "Galerija", novosti: "Novosti", kontakt: "Kontakt", turniri: "Turniri", "probni-trening": "Prijavi se", privatnost: "Politika privatnosti", admin: "Admin novosti", "admin-turniri": "Admin turniri" };
 const getRoute = () => {
   const hash = window.location.hash.replace(/^#\/?/, "");
-  const baseRoute = hash.split("/")[0];
-  return Object.hasOwn(routes, baseRoute) ? baseRoute : "pocetna";
+  const [baseRoute, ...rest] = hash.split("/");
+  return { route: Object.hasOwn(routes, baseRoute) ? baseRoute : "pocetna", detail: rest.join("/") };
 };
 
 function Pocetna() {
@@ -41,12 +38,17 @@ function Pocetna() {
 }
 
 export default function App() {
-  const [route, setRoute] = useState(getRoute);
+  const [location, setLocation] = useState(getRoute);
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
-  useEffect(() => { const fn = () => { setRoute(getRoute()); setMenuOpen(false); setAboutOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }; window.addEventListener("hashchange", fn); return () => window.removeEventListener("hashchange", fn); }, []);
-  const detailSlug = window.location.hash.replace(/^#\/?/, "").split("/")[1];
-  const content = route === "povijest" ? <Povijest/> : route === "uprava" ? <Uprava/> : route === "treninzi" ? <Treninzi/> : route === "rezultati" ? <Rezultati/> : route === "galerija" ? <Galerija/> : route === "novosti" ? <Novosti/> : route === "turniri" ? (detailSlug ? <TurnirDetalji key={detailSlug}/> : <Turniri/>) : route === "kontakt" ? <Kontakt/> : route === "probni-trening" ? <ProbniTrening/> : route === "privatnost" ? <PolitikaPrivatnosti/> : route === "admin" ? <AdminNovosti/> : route === "admin-turniri" ? <AdminTurniri/> : <Pocetna/>;
-  const aboutActive = route === "povijest" || route === "uprava" || route === "rezultati";
-  return <div className="app-site"><header className="app-header"><div className="app-shell app-header-inner"><a className="app-brand" href="#/pocetna"><img className="app-brand-logo" src="/images/logo/sk-rijeka-logo.png" alt="Streličarski klub Rijeka"/><span><strong>Streličarski klub Rijeka</strong><small>Rijeka, Hrvatska</small></span></a><nav className="app-nav" aria-label="Glavna navigacija"><a className={route === "pocetna" ? "active" : ""} href="#/pocetna"><Home/>Početna</a><div className={`app-nav-dropdown ${aboutActive ? "active" : ""} ${aboutOpen ? "open" : ""}`} onMouseEnter={() => setAboutOpen(true)} onMouseLeave={() => setAboutOpen(false)}><button type="button" onClick={() => setAboutOpen((open) => !open)} aria-expanded={aboutOpen} aria-haspopup="true"><Users/>O klubu<ChevronDown/></button><div className="app-nav-dropdown-menu"><a href="#/povijest" onClick={() => setAboutOpen(false)}><History/>Povijest</a><a href="#/uprava" onClick={() => setAboutOpen(false)}><Users/>Uprava</a><a href="#/rezultati" onClick={() => setAboutOpen(false)}><Trophy/>Rezultati</a></div></div><a className={route === "treninzi" ? "active" : ""} href="#/treninzi"><CalendarDays/>Treninzi</a><a className={route === "turniri" ? "active" : ""} href="#/turniri"><Trophy/>Turniri</a><a className={route === "novosti" ? "active" : ""} href="#/novosti"><Newspaper/>Novosti</a><a className={route === "galerija" ? "active" : ""} href="#/galerija"><Images/>Galerija</a><a className={route === "kontakt" ? "active" : ""} href="#/kontakt"><MapPin/>Kontakt</a><a className="app-nav-cta" href="#/probni-trening"><UserPlus/>Prijavi se</a></nav><button className="app-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Izbornik" aria-expanded={menuOpen}>{menuOpen ? <X/> : <Menu/>}</button></div>{menuOpen && <nav className="app-mobile-nav" aria-label="Mobilna navigacija"><a href="#/pocetna">Početna</a><div className="app-mobile-group"><span>O KLUBU</span><a href="#/povijest">Povijest</a><a href="#/uprava">Uprava</a><a href="#/rezultati">Rezultati</a></div><a href="#/treninzi">Treninzi</a><a href="#/turniri">Turniri</a><a href="#/novosti">Novosti</a><a href="#/galerija">Galerija</a><a href="#/kontakt">Kontakt</a><a className="app-mobile-cta" href="#/probni-trening">Prijavi se za probni trening</a></nav>}</header>{content}<footer className="app-footer"><div className="app-shell app-footer-inner"><div><strong>Streličarski klub Rijeka</strong><small>Rijeka, Hrvatska</small></div><nav><a href="#/pocetna">Početna</a><a href="#/povijest">Povijest</a><a href="#/uprava">Uprava</a><a href="#/treninzi">Treninzi</a><a href="#/rezultati">Rezultati</a><a href="#/novosti">Novosti</a><a href="#/turniri">Turniri</a><a href="#/galerija">Galerija</a><a href="#/kontakt">Kontakt</a><a href="#/privatnost">Politika privatnosti</a></nav></div></footer></div>;
+  useEffect(() => {
+    const update = () => { setLocation(getRoute()); setMenuOpen(false); setAboutOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    window.addEventListener("hashchange", update);
+    window.addEventListener("popstate", update);
+    return () => { window.removeEventListener("hashchange", update); window.removeEventListener("popstate", update); };
+  }, []);
+  const { route, detail } = location;
+  const content = route === "povijest" ? <Povijest/> : route === "uprava" ? <Uprava/> : route === "treninzi" ? <Treninzi/> : route === "rezultati" ? <Rezultati/> : route === "galerija" ? <Galerija/> : route === "novosti" ? <Novosti/> : route === "turniri" ? (detail ? <TurnirDetalji key={detail} slug={detail}/> : <Turniri/>) : route === "kontakt" ? <Kontakt/> : route === "probni-trening" ? <ProbniTrening/> : route === "privatnost" ? <PolitikaPrivatnosti/> : route === "admin" ? <AdminNovosti/> : route === "admin-turniri" ? <AdminTurniri/> : <Pocetna/>;
+  const aboutActive = ["povijest", "uprava", "rezultati"].includes(route);
+  return <div className="app-site"><header className="app-header"><div className="app-shell app-header-inner"><a className="app-brand" href="#/pocetna"><img className="app-brand-logo" src="/images/logo/sk-rijeka-logo.png" alt="Streličarski klub Rijeka"/><span><strong>Streličarski klub Rijeka</strong><small>Rijeka, Hrvatska</small></span></a><nav className="app-nav" aria-label="Glavna navigacija"><a className={route === "pocetna" ? "active" : ""} href="#/pocetna"><Home/>Početna</a><div className={`app-nav-dropdown ${aboutActive ? "active" : ""} ${aboutOpen ? "open" : ""}`} onMouseEnter={() => setAboutOpen(true)} onMouseLeave={() => setAboutOpen(false)}><button type="button" onClick={() => setAboutOpen(o => !o)} aria-expanded={aboutOpen} aria-haspopup="true"><Users/>O klubu<ChevronDown/></button><div className="app-nav-dropdown-menu"><a href="#/povijest" onClick={() => setAboutOpen(false)}><History/>Povijest</a><a href="#/uprava" onClick={() => setAboutOpen(false)}><Users/>Uprava</a><a href="#/rezultati" onClick={() => setAboutOpen(false)}><Trophy/>Rezultati</a></div></div><a className={route === "treninzi" ? "active" : ""} href="#/treninzi"><CalendarDays/>Treninzi</a><a className={route === "turniri" ? "active" : ""} href="#/turniri"><Trophy/>Turniri</a><a className={route === "novosti" ? "active" : ""} href="#/novosti"><Newspaper/>Novosti</a><a className={route === "galerija" ? "active" : ""} href="#/galerija"><Images/>Galerija</a><a className={route === "kontakt" ? "active" : ""} href="#/kontakt"><MapPin/>Kontakt</a><a className="app-nav-cta" href="#/probni-trening"><UserPlus/>Prijavi se</a></nav><button className="app-menu-button" onClick={() => setMenuOpen(o => !o)} aria-label="Izbornik" aria-expanded={menuOpen}>{menuOpen ? <X/> : <Menu/>}</button></div>{menuOpen && <nav className="app-mobile-nav" aria-label="Mobilna navigacija"><a href="#/pocetna">Početna</a><div className="app-mobile-group"><span>O KLUBU</span><a href="#/povijest">Povijest</a><a href="#/uprava">Uprava</a><a href="#/rezultati">Rezultati</a></div><a href="#/treninzi">Treninzi</a><a href="#/turniri">Turniri</a><a href="#/novosti">Novosti</a><a href="#/galerija">Galerija</a><a href="#/kontakt">Kontakt</a><a className="app-mobile-cta" href="#/probni-trening">Prijavi se za probni trening</a></nav>}</header>{content}<footer className="app-footer"><div className="app-shell app-footer-inner"><div><strong>Streličarski klub Rijeka</strong><small>Rijeka, Hrvatska</small></div><nav>{["pocetna","povijest","uprava","treninzi","rezultati","turniri","novosti","galerija","kontakt","privatnost"].map(k => <a key={k} href={`#/${k}`}>{routes[k]}</a>)}</nav></div></footer></div>;
 }
